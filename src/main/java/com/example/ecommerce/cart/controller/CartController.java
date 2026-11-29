@@ -5,7 +5,10 @@ import com.example.ecommerce.cart.dto.CartDTO;
 import com.example.ecommerce.cart.dto.CartItemDTO;
 import com.example.ecommerce.cart.service.CartService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,43 +22,49 @@ public class CartController {
 
     private final CartService cartService;
 
-    @PostMapping("/{userId}")
-    public CartDTO createCart(@PathVariable Long userId) {
+    @PostMapping
+    public CartDTO createCart(@AuthenticationPrincipal Jwt jwt) {
+        Long userId = Long.valueOf(jwt.getSubject());
         return cartService.createCart(userId);
     }
 
-    @GetMapping("/{userId}")
-    public CartDTO getCart(@PathVariable Long userId) {
+    @GetMapping
+    public CartDTO getCart(@AuthenticationPrincipal Jwt jwt) {
+        Long userId = Long.valueOf(jwt.getSubject());
         return cartService.getCartByUserId(userId);
     }
 
-    @PostMapping("/{userId}/items")
+    @PostMapping("/items")
     public CartDTO addItem(
-            @PathVariable Long userId,
+            @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody CartItemDTO itemDTO
     ) {
+        Long userId = Long.valueOf(jwt.getSubject());
         return cartService.addItem(userId, itemDTO);
     }
 
-    @PutMapping("/{userId}/items/{productId}")
+    @PutMapping("/items/{productId}")
     public CartDTO updateItemQuantity(
-            @PathVariable Long userId,
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID productId,
-            @RequestParam @jakarta.validation.constraints.Positive Integer quantity
+            @RequestParam @Positive Integer quantity
     ) {
+        Long userId = Long.valueOf(jwt.getSubject());
         return cartService.updateItemQuantity(userId, productId, quantity);
     }
 
-    @DeleteMapping("/{userId}/items/{productId}")
+    @DeleteMapping("/items/{productId}")
     public CartDTO removeItem(
-            @PathVariable Long userId,
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID productId
     ) {
+        Long userId = Long.valueOf(jwt.getSubject());
         return cartService.removeItem(userId, productId);
     }
 
-    @DeleteMapping("/{userId}/items")
-    public void clearCart(@PathVariable Long userId) {
+    @DeleteMapping("/items")
+    public void clearCart(@AuthenticationPrincipal Jwt jwt) {
+        Long userId = Long.valueOf(jwt.getSubject());
         cartService.clearCart(userId);
     }
 }

@@ -67,6 +67,7 @@ public class UserService {
         UserEntity user = getUserById(id);
         return userMapper.toDTO(user);
     }
+
     @Transactional
     public UserDTO createUser(UserDTO userDTO) {
 
@@ -74,6 +75,13 @@ public class UserService {
 
         UserEntity user = userMapper.toEntity(userDTO);
 
+        // Always assign the role on the server
+        user.setRole("CUSTOMER");
+
+        // New accounts are enabled by default
+        user.setEnabled(true);
+
+        // Encode password before saving
         user.setPassword(encodePassword(userDTO.getPassword()));
 
         UserEntity savedUser = userRepository.save(user);

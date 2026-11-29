@@ -9,6 +9,8 @@ import com.example.ecommerce.payment.service.PaymentService;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,10 +26,12 @@ public class PaymentController {
     @PostMapping("/orders/{orderId}")
     @ResponseStatus(HttpStatus.CREATED)
     public PaymentDTO createPayment(
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID orderId,
-            @RequestParam Long userId,
             @RequestParam PaymentMethod paymentMethod
     ) {
+        Long userId = Long.valueOf(jwt.getSubject());
+
         return paymentService.createPayment(
                 orderId,
                 userId,
@@ -37,17 +41,21 @@ public class PaymentController {
 
     @GetMapping("/orders/{orderId}")
     public List<PaymentDTO> getPaymentsByOrderId(
-            @PathVariable UUID orderId,
-            @RequestParam Long userId
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID orderId
     ) {
+        Long userId = Long.valueOf(jwt.getSubject());
+
         return paymentService.getPaymentsByOrderId(orderId, userId);
     }
 
     @GetMapping("/{paymentId}")
     public PaymentDTO getPaymentById(
-            @PathVariable UUID paymentId,
-            @RequestParam Long userId
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID paymentId
     ) {
+        Long userId = Long.valueOf(jwt.getSubject());
+
         return paymentService.getPaymentById(paymentId, userId);
     }
 
@@ -58,4 +66,3 @@ public class PaymentController {
         return paymentService.getPaymentsByStatus(status);
     }
 }
-

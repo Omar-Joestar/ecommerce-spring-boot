@@ -1,27 +1,26 @@
+
 package com.example.ecommerce.user.controller;
 
 import com.example.ecommerce.user.dto.UserDTO;
-import com.example.ecommerce.user.entity.UserEntity;
-import com.example.ecommerce.user.mapper.UserMapper;
 import com.example.ecommerce.user.service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/users")
 public class UserController {
 
-
     private final UserService userService;
 
-    @GetMapping("/{id}")
-    public UserDTO GetUserDTOByID( @PathVariable long id){
-        return userService.getUserDTOById(id);
+    @GetMapping("/me")
+    public UserDTO getMyProfile(@AuthenticationPrincipal Jwt jwt) {
+        Long userId = Long.valueOf(jwt.getSubject());
+        return userService.getUserDTOById(userId);
     }
 
     @PostMapping
@@ -29,21 +28,22 @@ public class UserController {
         return userService.createUser(userDTO);
     }
 
-    @PutMapping("/{id}")
-    public UserDTO updateUser(@RequestBody UserDTO userDTO, @PathVariable long id) {
+    @PutMapping("/me")
+    public UserDTO updateMyProfile(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestBody UserDTO userDTO) {
+
+        Long userId = Long.valueOf(jwt.getSubject());
 
         return userService.updateUserProfile(
-                id,
+                userId,
                 userDTO.getFirstName(),
                 userDTO.getLastName()
         );
-
     }
 
     @GetMapping
     public List<UserDTO> getAllUsers() {
         return userService.getAllUsers();
     }
-
-
 }

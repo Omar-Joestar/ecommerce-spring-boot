@@ -5,6 +5,8 @@ import com.example.ecommerce.review.dto.ReviewDTO;
 import com.example.ecommerce.review.service.ReviewService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,10 +19,12 @@ public class ReviewController {
 
     private final ReviewService reviewService;
 
-    @PostMapping("/{userId}")
+    @PostMapping
     public ReviewDTO createReview(
-            @PathVariable Long userId,
+            @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody ReviewDTO reviewDTO) {
+
+        Long userId = Long.valueOf(jwt.getSubject());
         return reviewService.createReview(userId, reviewDTO);
     }
 
@@ -30,24 +34,30 @@ public class ReviewController {
         return reviewService.getReviewsByProductId(productId);
     }
 
-    @GetMapping("/user/{userId}")
+    @GetMapping("/user")
     public List<ReviewDTO> getReviewsByUser(
-            @PathVariable Long userId) {
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = Long.valueOf(jwt.getSubject());
         return reviewService.getReviewsByUserId(userId);
     }
 
-    @PutMapping("/{userId}/{reviewId}")
+    @PutMapping("/{reviewId}")
     public ReviewDTO updateReview(
-            @PathVariable Long userId,
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID reviewId,
             @Valid @RequestBody ReviewDTO reviewDTO) {
+
+        Long userId = Long.valueOf(jwt.getSubject());
         return reviewService.updateReview(reviewId, userId, reviewDTO);
     }
 
-    @DeleteMapping("/{userId}/{reviewId}")
+    @DeleteMapping("/{reviewId}")
     public void deleteReview(
-            @PathVariable Long userId,
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID reviewId) {
+
+        Long userId = Long.valueOf(jwt.getSubject());
         reviewService.deleteReview(reviewId, userId);
     }
 }

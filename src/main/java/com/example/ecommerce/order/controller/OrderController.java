@@ -5,6 +5,8 @@ import com.example.ecommerce.order.dto.OrderDTO;
 import com.example.ecommerce.order.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,23 +19,27 @@ public class OrderController {
 
     private final OrderService orderService;
 
-    @PostMapping("/{userId}")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderDTO createOrder(@PathVariable Long userId) {
+    public OrderDTO createOrder(@AuthenticationPrincipal Jwt jwt) {
+        Long userId = Long.valueOf(jwt.getSubject());
         return orderService.createOrder(userId);
     }
 
-    @GetMapping("/{userId}")
-    public List<OrderDTO> getOrdersByUserId(@PathVariable Long userId) {
+    @GetMapping
+    public List<OrderDTO> getOrdersByUserId(
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        Long userId = Long.valueOf(jwt.getSubject());
         return orderService.getOrdersByUserId(userId);
     }
 
-    @GetMapping("/{userId}/{orderId}")
+    @GetMapping("/{orderId}")
     public OrderDTO getOrderById(
-            @PathVariable Long userId,
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID orderId
     ) {
+        Long userId = Long.valueOf(jwt.getSubject());
         return orderService.getOrderById(orderId, userId);
     }
 }
-
