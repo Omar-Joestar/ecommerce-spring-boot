@@ -8,6 +8,8 @@ import com.example.ecommerce.catalog.repository.CategoryRepository;
 import com.example.ecommerce.catalog.repository.ProductRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,10 +23,12 @@ public class ProductService {
     private final CategoryRepository categoryRepository;
     private final ProductMapper productMapper;
 
+    @Cacheable(value = "products", key = "'all'")
     public List<ProductDTO> getAllProducts() {
         return productMapper.toDTOList(productRepository.findByActiveTrue());
     }
 
+    @Cacheable(value = "products", key = "#id")
     public ProductDTO getProductById(UUID id) {
         ProductEntity product = productRepository.findByIdAndActiveTrue(id)
                 .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
@@ -38,6 +42,7 @@ public class ProductService {
         }
     }
     @Transactional
+    @CacheEvict(value = "products", allEntries = true)
     public ProductDTO createProduct(ProductDTO productDTO) {
 
         checkSkuAvailability(productDTO.getSku());
@@ -56,6 +61,7 @@ public class ProductService {
         return productMapper.toDTO(savedProduct);
     }
     @Transactional
+    @CacheEvict(value = "products", allEntries = true)
     public ProductDTO updateProduct(UUID id, ProductDTO productDTO) {
 
         ProductEntity existingProduct = productRepository.findById(id)
@@ -97,6 +103,7 @@ public class ProductService {
 
     }
     @Transactional
+    @CacheEvict(value = "products", allEntries = true)
     public ProductDTO deactivateProduct(UUID id) {
         ProductEntity product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
@@ -108,6 +115,7 @@ public class ProductService {
         return productMapper.toDTO(savedProduct);
     }
     @Transactional
+    @CacheEvict(value = "products", allEntries = true)
     public ProductDTO activateProduct(UUID id) {
         ProductEntity product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
